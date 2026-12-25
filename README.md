@@ -118,6 +118,10 @@ curl http://127.0.0.1:8906/                   # 首次連線喚醒
 - 生活用水為自來水部分，不含自行取水、簡易自來水；上游個別年度縣市名有亂碼（南投縣），本服務已正規化
 - 資料著作權歸原提供機關所有；本工具僅供統計查詢參考，行政決策請以主管機關最新公告為準並經專業判斷
 
+## Telegram 查詢與推播範例
+
+[`telegram/`](telegram/) 提供標準函式庫 Python Bot 範例：`/sources`、`/rights`、`/trend`、`/domestic` 指令查詢、`/status` 狀態查詢與訂閱變更推播（snapshot 去重）。token 只走環境變數、chat id 白名單，詳見 [telegram/README.md](telegram/README.md)。
+
 ## English
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-water-use)](https://github.com/thorughbred78ai-svg/taiwan-water-use/releases) [![Rust](https://img.shields.io/badge/Rust-axum-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
@@ -235,6 +239,10 @@ The global allocator is [mimalloc](https://github.com/microsoft/mimalloc) (featu
 - Agriculture/industry sector statistics run through 2020 (ROC 109) in these open datasets; the industrial estimation method changed after 2020, and no machine-readable public dataset with the latest yearbook totals was found, so none is fabricated or embedded
 - Domestic use is the tap-water portion only (excludes self-intake and simple tap systems); upstream mojibake in one county name in some years is normalized
 - Data copyright belongs to the providing agencies. This tool is for statistical reference only; administrative decisions must follow the latest official announcements and professional judgment
+
+## Telegram query & push example
+
+[`telegram/`](telegram/) contains a standard-library Python bot example: `/sources`, `/rights`, `/trend`, `/domestic` queries, `/status`, plus subscription change pushes (snapshot de-duplication). Token via environment only, chat-ID allow-list; see [telegram/README.md](telegram/README.md).
 
 <!-- related-projects -->
 ## 相關專案 / Related projects
