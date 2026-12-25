@@ -1,0 +1,8 @@
+[Unit]
+Description=Taiwan Water Rights & Water Use Statistics (Rust axum) socket
+
+[Socket]
+ListenStream=127.0.0.1:8906
+
+[Install]
+WantedBy=sockets.target

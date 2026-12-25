@@ -1,0 +1,24 @@
+[package]
+name = "taiwan-water-use"
+version = "1.0.0"
+edition = "2021"
+description = "台灣水權與用水統計 / Taiwan water rights & water use statistics: central-authority water-rights aggregates by county/basin/purpose, agriculture/industry/domestic use trends, CSV export/import (Rust axum, bilingual zh-TW/EN)"
+license = "MIT"
+
+[features]
+default = ["mimalloc"]
+mimalloc = ["dep:mimalloc"]
+
+[dependencies]
+mimalloc = { version = "3", optional = true, default-features = false }
+axum = "0.8"
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

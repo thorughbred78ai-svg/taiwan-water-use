@@ -1,0 +1,237 @@
+# 台灣水權與用水統計（taiwan-water-use）
+
+[繁體中文](#繁體中文) | [English](#english)
+
+## 繁體中文
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-water-use)](https://github.com/thorughbred78ai-svg/taiwan-water-use/releases) [![Rust](https://img.shields.io/badge/Rust-axum-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+
+![主畫面截圖 Screenshot](docs/screenshot.png)
+
+**一行啟動 / Quick start：** `git clone https://github.com/thorughbred78ai-svg/taiwan-water-use.git && cd taiwan-water-use && cargo run --release`，然後開啟 <http://127.0.0.1:8906>。預編譯 binary（Linux x86_64）見 [Releases](https://github.com/thorughbred78ai-svg/taiwan-water-use/releases)。
+
+創作者：HHHuang。授權：MIT（見 LICENSE）。台灣水資源開放系列 #8。
+
+Rust axum 單一服務，彙總經濟部水利署免金鑰開放資料：中央主管機關有效水權（縣市／水系／用水標的／狀照類別件數與登記引用水量）、農業／工業／生活用水歷年趨勢、縣市別自來水生活用水，並提供 CSV 下載與使用者 CSV 匯入彙總。只呈現彙總統計，不呈現水權人姓名等個資；匯入 CSV 的個資欄位於匯入時即捨棄。
+
+## 資料來源（實測）
+
+以下來源於 2026-12-25 實測，免金鑰可取得且品質足夠才串接；未串接者明標原因，不假造資料：
+
+| 來源 | 上游 | 金鑰 | 實測結果（2026-12-25） | 本服務 API |
+|---|---|---|---|---|
+| 水權統計資料（中央主管機關有效水權） | [data.gov.tw/dataset/36696](https://data.gov.tw/dataset/36696)／`opendata.wra.gov.tw/api/v2/03be73eb-…` | 免 | 200，2026-10 月快照 2,045 件（水權狀 1,721／臨時用水 324），19 縣市、22 水系，年登記引用水量加總約 1,014.59 億立方公尺（含水力非耗水引用 819.57 億） | `GET /api/water-rights` |
+| 自來水生活用水量統計（縣市別） | [data.gov.tw/dataset/8316](https://data.gov.tw/dataset/8316)／`opendata.wra.gov.tw/api/v2/76249361-…` | 免 | 200，2008–2025 年、每年 22 縣市；2025 年合計約 23.82 億立方公尺 | `GET /api/county-domestic` |
+| 水利署工業用水量來源統計（區域別） | [data.gov.tw/dataset/58691](https://data.gov.tw/dataset/58691)／`opendata.wra.gov.tw/api/v2/e197b9f7-…` | 免 | 200，民國 84–109 年（1995–2020），百萬立方公尺；僅審核通過列並以（年，區域）去重（上游有整列重複） | `GET /api/trend` |
+| 水利署各項農業用水統計（區域別） | [data.gov.tw/dataset/58698](https://data.gov.tw/dataset/58698)／`opendata.wra.gov.tw/api/v2/55bd8e78-…` | 免 | 200，民國 87–109 年（1998–2020）灌溉／養殖／畜牧，百萬立方公尺；僅審核通過列 | `GET /api/trend` |
+| 水利署生活用水量統計 | [data.gov.tw/dataset/58694](https://data.gov.tw/dataset/58694) | 免 | 可存取但**未串接**：縣市代碼列重複（如民國 109 年同代碼兩列且缺縣市）、最新審核通過至民國 109 年，品質不足以彙總；生活用水改用 8316 自來水部分並標示範圍 | — |
+| 縣市主管機關核發之水權 | — | — | **未串接**：36696 範圍僅中央主管機關核准之有效水權，未找到涵蓋地方核發水權之免金鑰彙總資料集 | — |
+
+上游資料由服務端快取 6 小時（月／年資料）；抓取失敗回舊快取並標示 `stale`。
+
+### 單位與範圍判讀（重要）
+
+- 水權月引用水量：詮釋資料標示「立方公尺/秒」，但數值量級為每月水量（例：5,184,000 = 2 m³/s × 30 天秒數），年加總量級亦與水利統計年報登記引用水量一致，故以「立方公尺/月」加總為年登記量。
+- 登記引用水量 ≠ 實際耗水量：水力用水多為發電後回流之非耗水性引用，農業水權量亦為核准上限而非實際引水量，請勿與各標的實際用水量直接相加比較。
+- 三條趨勢序列範圍不同，不可相加為全國總用水：農業／工業為各標的用水統計（至 2020 年）；生活為自來水生活用水（不含自行取水與簡易自來水，至 2025 年）。
+
+## 功能
+
+- 總覽：水權件數、年登記引用水量、農業／工業／生活最新值、標的別堆疊條圖與趨勢折線圖
+- 水權彙總：依縣市／水系（流域）／標的／狀照類別彙總件數與登記量，標的與狀照篩選、各月登記量、占比表
+- 用水趨勢：農業（灌溉／養殖／畜牧）、工業（自來水／自行取水）、自來水生活三序列，年增減、CAGR、最小平方趨勢斜率，區域別最新年度表
+- 縣市生活用水：年度切換、縣市用水量條圖、供水人口與每人每日生活用水量
+- CSV 下載：水權彙總（縣市／水系／標的／狀照）、趨勢、縣市生活用水（UTF-8 BOM，含來源註記列）
+- CSV 匯入彙總：使用者 CSV 依縣市／流域／標的／年份彙總（含年增減與 CAGR）；民國年自動換算；個資欄位（姓名、權利人、身分證、電話、地址、email 等）匯入時即捨棄，不儲存、不回傳其值
+- 資料來源頁：串接狀態、上游筆數、未串接原因
+
+## 語言切換
+
+頁首有 **繁中 / EN** 按鈕，可即時切換繁體中文/English：介面字串、圖表、表格與動態摘要雙語，偏好存 localStorage（`taiwan-water-use-lang`）。縣市、水系等專有名詞維持原文，標的／狀照／區域名稱有英文對照。
+
+## REST API
+
+```text
+GET  /api/health
+GET  /api/sources                                            # 來源與串接狀態
+GET  /api/water-rights?group=county|basin|purpose|license   # 水權彙總（可加 county/purpose/license 篩選）
+GET  /api/trend                                              # 農業/工業/自來水生活趨勢（百萬立方公尺/年）
+GET  /api/county-domestic?year=2025                          # 縣市別自來水生活用水
+GET  /api/export.csv?dataset=water-rights-county|water-rights-basin|water-rights-purpose|water-rights-license|trend|county-domestic
+POST /api/import  {"csv":"year,county,purpose,volume_m3\n2025,桃園市,農業用水,1000\n"}
+```
+
+範例：[`examples/python.py`](examples/python.py)（Python 標準函式庫）。
+
+## 建置與執行
+
+需求：Rust toolchain、系統 `curl`（上游抓取以 curl 子程序進行，免額外 HTTP 相依）。
+
+```bash
+cargo build --release
+./target/release/taiwan-water-use
+# 開啟 http://127.0.0.1:8906（PORT 環境變數可改埠，預設綁 127.0.0.1:8906）
+cargo test
+```
+
+## systemd socket activation（閒置自動停）
+
+程式支援 systemd socket activation（無額外依賴）：由 `taiwan-water-use.socket`
+常駐監聽 `127.0.0.1:8906`，第一個連線進來才喚醒 `taiwan-water-use.service`
+（systemd 以 fd 3 傳入 listening socket，程式偵測 `LISTEN_FDS` 後接手）；
+閒置超過 `IDLE_TIMEOUT_SECS` 秒（service 預設 600，設 0 停用）程式自行
+以 exit 0 結束（`Restart=on-failure` 不會重啟），socket 仍在，下次連線
+再喚醒。直接執行 binary（無 `LISTEN_FDS`）則照常自行 bind。
+
+unit 範例在 [`systemd/`](systemd/)：
+
+```bash
+cp systemd/taiwan-water-use.service systemd/taiwan-water-use.socket ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user disable --now taiwan-water-use.service   # service 不要 enable
+systemctl --user enable --now taiwan-water-use.socket     # 只 enable socket
+curl http://127.0.0.1:8906/                   # 首次連線喚醒
+```
+
+## 記憶體分配器
+
+全域分配器採 [mimalloc](https://github.com/microsoft/mimalloc)（feature `mimalloc`，預設啟用）；以 `cargo build --release --no-default-features` 可改回系統分配器。小型服務建議設定環境變數 `MIMALLOC_ARENA_EAGER_COMMIT=0` 與 `MIMALLOC_PURGE_DELAY=0` 降低閒置 RSS（systemd unit 已設定）。
+
+## 台灣水資源開放系列
+
+| 埠 | 專案 | 說明 |
+|---|---|---|
+| 8888 | [taoyuan-impact](https://github.com/thorughbred78ai-svg/taoyuan-impact) | 桃園災害影響評估 |
+| 8901 | [taiwan-water-data](https://github.com/thorughbred78ai-svg/taiwan-water-data) | 台灣即時水情 API 整合 SDK |
+| 8902 | [taiwan-idf](https://github.com/thorughbred78ai-svg/taiwan-idf) | 台灣降雨頻率／IDF 工具 |
+| 8903 | [taiwan-water-quality](https://github.com/thorughbred78ai-svg/taiwan-water-quality) | 台灣水質指標 RPI/CTSI 計算 |
+| 8904 | [taiwan-1d-hydraulics](https://github.com/thorughbred78ai-svg/taiwan-1d-hydraulics) | 台灣一維水理檢核工具 |
+| 8905 | [taiwan-outflow-check](https://github.com/thorughbred78ai-svg/taiwan-outflow-check) | 台灣開發出流檢核工具 |
+| 8906 | **taiwan-water-use（本專案）** | 台灣水權與用水統計 |
+| 8909 | [taiwan-disaster-dispatch](https://github.com/thorughbred78ai-svg/taiwan-disaster-dispatch) | 台灣災害統一調度媒合平台 |
+
+## 限制
+
+- 水權僅中央主管機關核准之有效水權（月快照），不含縣市核發者；快照月份以資料集 `statisticsyear/month` 為準
+- 登記引用水量為核准量而非實際耗水量；水力用水以非耗水性引用為主
+- 農業／工業用水統計資料至 2020 年（民國 109 年），其後年度未見於該開放資料集；工業用水統計方法於 2020 年後調整，年報最新總量未找到可機器讀取之公開資料集，未內建假造
+- 生活用水為自來水部分，不含自行取水、簡易自來水；上游個別年度縣市名有亂碼（南投縣），本服務已正規化
+- 資料著作權歸原提供機關所有；本工具僅供統計查詢參考，行政決策請以主管機關最新公告為準並經專業判斷
+
+## English
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-water-use)](https://github.com/thorughbred78ai-svg/taiwan-water-use/releases) [![Rust](https://img.shields.io/badge/Rust-axum-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+
+![Screenshot](docs/screenshot.png)
+
+**Quick start:** `git clone https://github.com/thorughbred78ai-svg/taiwan-water-use.git && cd taiwan-water-use && cargo run --release`, then open <http://127.0.0.1:8906>. A prebuilt Linux x86_64 binary is on [Releases](https://github.com/thorughbred78ai-svg/taiwan-water-use/releases).
+
+Creator: HHHuang. License: MIT (see LICENSE). Taiwan Water Open Series #8.
+
+A single Rust axum service aggregating key-free WRA (Water Resources Agency, Taiwan) open data: effective water rights approved by the central authority (record counts and registered channeled volume by county, basin, purpose and license class), agriculture/industry/domestic water-use trends, and tap-water domestic use by county, with CSV export and user CSV import aggregation. Aggregates only; holder personal data is never shown, and personal columns in imported CSVs are dropped on import.
+
+## Data sources (verified live)
+
+Verified on 2026-12-25; only key-free sources of sufficient quality are integrated. Non-integrated sources are labelled with reasons; nothing is fabricated:
+
+| Source | Upstream | Key | Verified result (2026-12-25) | This service |
+|---|---|---|---|---|
+| Water rights statistics (central authority, effective rights) | [data.gov.tw/dataset/36696](https://data.gov.tw/dataset/36696) / `opendata.wra.gov.tw/api/v2/03be73eb-…` | None | 200, 2026-10 monthly snapshot, 2,045 records (1,721 water right licenses / 324 temporary use), 19 counties, 22 basin systems; annual registered volume sums to about 101.46 B m3 (incl. 81.96 B m3 non-consumptive hydropower) | `GET /api/water-rights` |
+| Tap-water domestic consumption by county | [data.gov.tw/dataset/8316](https://data.gov.tw/dataset/8316) / `opendata.wra.gov.tw/api/v2/76249361-…` | None | 200, 2008-2025, 22 counties per year; 2025 total about 2.38 B m3 | `GET /api/county-domestic` |
+| WRA industrial water use by source and region | [data.gov.tw/dataset/58691](https://data.gov.tw/dataset/58691) / `opendata.wra.gov.tw/api/v2/e197b9f7-…` | None | 200, ROC 84-109 (1995-2020), million m3; approved rows only, deduplicated by (year, region) because upstream repeats some rows verbatim | `GET /api/trend` |
+| WRA agricultural water use by item and region | [data.gov.tw/dataset/58698](https://data.gov.tw/dataset/58698) / `opendata.wra.gov.tw/api/v2/55bd8e78-…` | None | 200, ROC 87-109 (1998-2020) irrigation/aquaculture/livestock, million m3; approved rows only | `GET /api/trend` |
+| WRA domestic water use statistics | [data.gov.tw/dataset/58694](https://data.gov.tw/dataset/58694) | None | Reachable but **not integrated**: duplicated county-code rows (e.g. ROC 109, with missing counties) and approved data only through ROC 109; domestic use uses dataset 8316 (tap-water portion, scope labelled) instead | — |
+| County-issued water rights | — | — | **Not integrated**: dataset 36696 covers central-authority rights only, and no key-free aggregate dataset covering county-issued rights was found | — |
+
+Upstream responses are cached server-side for 6 hours (monthly/yearly data); on fetch failure the stale cache is returned and marked `stale`.
+
+### Units and scope (important)
+
+- Monthly channeled volume: the metadata labels the unit "m3/s", but the magnitudes are monthly volumes (e.g. 5,184,000 = 2 m3/s x seconds in 30 days), and the annual sum matches the registered-volume magnitude in the WRA statistical yearbook, so values are summed as m3/month into an annual registered volume.
+- Registered volume is not actual consumption: hydropower is mostly non-consumptive (returned after generation), and agricultural rights are approved caps rather than actual diversions. Do not sum registered rights with sector consumption.
+- The three trend series have different scopes and must not be summed into a national total: agriculture/industry are sector statistics (through 2020); domestic is tap-water domestic use only (excludes self-intake and simple tap systems, through 2025).
+
+## Features
+
+- Overview: water-right record count, annual registered volume, latest agriculture/industry/domestic values, purpose stacked bars and trend line chart
+- Water rights: aggregates by county / basin (stream system) / purpose / license class with counts and registered volume, purpose and license filters, monthly profile, share table
+- Use trends: agriculture (irrigation/aquaculture/livestock), industry (tap water/self-intake) and tap-water domestic series with YoY, CAGR and least-squares trend slope, plus latest-year region tables
+- County domestic: year switcher, county consumption bars, population served and per-person daily domestic use
+- CSV export: water-rights aggregates (county/basin/purpose/license), trends, county domestic (UTF-8 BOM with source note rows)
+- CSV import aggregation: aggregate your CSV by county/basin/purpose/year (with YoY and CAGR); ROC years are converted; personal columns (name, holder, national id, phone, address, email, etc.) are dropped on import and their values are neither stored nor returned
+- Sources page: integration status, upstream row counts, reasons for non-integration
+
+## Language switching
+
+The **繁中 / EN** button in the header switches Traditional Chinese / English instantly: UI strings, charts, tables and dynamic summaries are bilingual, and the preference is stored in localStorage (`taiwan-water-use-lang`). Proper names (counties, basin systems) stay in the original language; purpose/license/region names have English equivalents.
+
+## REST API
+
+```text
+GET  /api/health
+GET  /api/sources                                            # sources and integration status
+GET  /api/water-rights?group=county|basin|purpose|license   # rights aggregates (optional county/purpose/license filters)
+GET  /api/trend                                              # agriculture/industry/tap-domestic trends (million m3/year)
+GET  /api/county-domestic?year=2025                          # tap-water domestic use by county
+GET  /api/export.csv?dataset=water-rights-county|water-rights-basin|water-rights-purpose|water-rights-license|trend|county-domestic
+POST /api/import  {"csv":"year,county,purpose,volume_m3\n2025,Taoyuan,Agriculture,1000\n"}
+```
+
+Example: [`examples/python.py`](examples/python.py) (Python standard library).
+
+## Build and run
+
+Requirements: Rust toolchain and system `curl` (upstream fetching shells out to curl, avoiding extra HTTP dependencies).
+
+```bash
+cargo build --release
+./target/release/taiwan-water-use
+# Open http://127.0.0.1:8906 (PORT env var changes the port; binds 127.0.0.1:8906 by default)
+cargo test
+```
+
+## systemd socket activation (idle auto-stop)
+
+The program supports systemd socket activation with no extra dependencies:
+`taiwan-water-use.socket` listens on `127.0.0.1:8906` and wakes
+`taiwan-water-use.service` on the first connection (systemd passes the
+listening socket as fd 3; the program detects `LISTEN_FDS` and takes over).
+After `IDLE_TIMEOUT_SECS` idle seconds (600 in the service unit, 0 disables)
+the program exits with code 0 (`Restart=on-failure` does not restart it);
+the socket stays and the next connection wakes it again. Running the binary
+directly (no `LISTEN_FDS`) binds the port itself as usual.
+
+Example units are in [`systemd/`](systemd/):
+
+```bash
+cp systemd/taiwan-water-use.service systemd/taiwan-water-use.socket ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user disable --now taiwan-water-use.service   # do not enable the service
+systemctl --user enable --now taiwan-water-use.socket     # enable only the socket
+curl http://127.0.0.1:8906/                   # first connection wakes it
+```
+
+## Memory allocator
+
+The global allocator is [mimalloc](https://github.com/microsoft/mimalloc) (feature `mimalloc`, on by default); build with `cargo build --release --no-default-features` to use the system allocator. For small services, `MIMALLOC_ARENA_EAGER_COMMIT=0` and `MIMALLOC_PURGE_DELAY=0` reduce idle RSS (already set in the systemd unit).
+
+## Taiwan Water Open Series
+
+| Port | Project | Description |
+|---|---|---|
+| 8888 | [taoyuan-impact](https://github.com/thorughbred78ai-svg/taoyuan-impact) | Taoyuan disaster impact assessment |
+| 8901 | [taiwan-water-data](https://github.com/thorughbred78ai-svg/taiwan-water-data) | Taiwan realtime water data API integration SDK |
+| 8902 | [taiwan-idf](https://github.com/thorughbred78ai-svg/taiwan-idf) | Taiwan rainfall frequency / IDF tool |
+| 8903 | [taiwan-water-quality](https://github.com/thorughbred78ai-svg/taiwan-water-quality) | Taiwan water quality RPI/CTSI calculator |
+| 8904 | [taiwan-1d-hydraulics](https://github.com/thorughbred78ai-svg/taiwan-1d-hydraulics) | Taiwan 1D hydraulics check tool |
+| 8905 | [taiwan-outflow-check](https://github.com/thorughbred78ai-svg/taiwan-outflow-check) | Taiwan outflow-control check tool |
+| 8906 | **taiwan-water-use (this project)** | Taiwan water rights & water use statistics |
+| 8909 | [taiwan-disaster-dispatch](https://github.com/thorughbred78ai-svg/taiwan-disaster-dispatch) | Taiwan disaster unified dispatch and matching platform |
+
+## Limitations
+
+- Water rights cover effective rights approved by the central authority only (monthly snapshot), excluding county-issued rights; the snapshot month follows the dataset `statisticsyear/month`
+- Registered channeled volume is an approved cap, not actual consumption; hydropower is mostly non-consumptive
+- Agriculture/industry sector statistics run through 2020 (ROC 109) in these open datasets; the industrial estimation method changed after 2020, and no machine-readable public dataset with the latest yearbook totals was found, so none is fabricated or embedded
+- Domestic use is the tap-water portion only (excludes self-intake and simple tap systems); upstream mojibake in one county name in some years is normalized
+- Data copyright belongs to the providing agencies. This tool is for statistical reference only; administrative decisions must follow the latest official announcements and professional judgment
