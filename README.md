@@ -235,3 +235,10 @@ The global allocator is [mimalloc](https://github.com/microsoft/mimalloc) (featu
 - Agriculture/industry sector statistics run through 2020 (ROC 109) in these open datasets; the industrial estimation method changed after 2020, and no machine-readable public dataset with the latest yearbook totals was found, so none is fabricated or embedded
 - Domestic use is the tap-water portion only (excludes self-intake and simple tap systems); upstream mojibake in one county name in some years is normalized
 - Data copyright belongs to the providing agencies. This tool is for statistical reference only; administrative decisions must follow the latest official announcements and professional judgment
+
+<!-- related-projects -->
+## 相關專案 / Related projects
+
+- 台灣水資源開放系列入口 / Taiwan Water Open Series portal: https://github.com/thorughbred78ai-svg/taiwan-water-open-series
+- 全部公開專案 / All public projects: https://github.com/thorughbred78ai-svg?tab=repositories
+- 創作者 / Creator: HHHuang（MIT License）
