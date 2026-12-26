@@ -1,3 +1,19 @@
+# Taiwan Water Use — Who holds water rights, who uses how much
+
+> **Pain point:** Water allocation debates lack accessible numbers. This aggregates water rights by county, basin and purpose with sector use trends.
+
+[English](#english) | [繁體中文](#zh-tw)
+
+**One-line install:** `git clone https://github.com/thorughbred78ai-svg/taiwan-water-use && cd taiwan-water-use && cargo run --release → http://127.0.0.1:8906`
+
+![screenshot](docs/screenshot.png)
+
+**Ecosystem:** [Taiwan GIS AI](https://github.com/thorughbred78ai-svg/taiwan-gis-ai) · [Gov Data MCP](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp) · [Showcase](https://thorughbred78ai-svg.github.io/)
+
+---
+
+<a id="zh-tw"></a>
+
 # 台灣水權與用水統計（taiwan-water-use）
 
 [繁體中文](#繁體中文) | [English](#english)
