@@ -74,7 +74,7 @@ GET  /api/water-rights?group=county|basin|purpose|license   # 水權彙總（可
 GET  /api/trend                                              # 農業/工業/自來水生活趨勢（百萬立方公尺/年）
 GET  /api/county-domestic?year=2025                          # 縣市別自來水生活用水
 GET  /api/export.csv?dataset=water-rights-county|water-rights-basin|water-rights-purpose|water-rights-license|trend|county-domestic
-POST /api/import  {"csv":"year,county,purpose,volume_m3\n2025,桃園市,農業用水,1000\n"}
+POST /api/import  {"csv":"year,county,purpose,volume_m3\n2025,<縣市名稱>,農業用水,1000\n"}
 ```
 
 範例：[`examples/python.py`](examples/python.py)（Python 標準函式庫）。

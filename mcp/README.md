@@ -34,7 +34,7 @@
 curl http://127.0.0.1:8906/api/health
 curl 'http://127.0.0.1:8906/api/water-rights?group=county'
 curl 'http://127.0.0.1:8906/api/county-domestic?year=2025'
-curl -X POST http://127.0.0.1:8906/api/import -H 'content-type: application/json' -d '{"csv":"year,county,purpose,volume_m3\n2025,桃園市,農業用水,1000\n"}'
+curl -X POST http://127.0.0.1:8906/api/import -H 'content-type: application/json' -d '{"csv":"year,county,purpose,volume_m3\n2025,<縣市名稱>,農業用水,1000\n"}'
 ```
 
 ## 限制 / Limitations
