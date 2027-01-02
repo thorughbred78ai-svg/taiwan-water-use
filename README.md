@@ -20,7 +20,7 @@
 
 ## 繁體中文
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-water-use)](https://github.com/thorughbred78ai-svg/taiwan-water-use/releases) [![Rust](https://img.shields.io/badge/Rust-axum-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-water-use)](https://github.com/thorughbred78ai-svg/taiwan-water-use/releases) [![Rust](https://img.shields.io/badge/Rust-axum-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 
 ![主畫面截圖 Screenshot](docs/screenshot.png)
 
@@ -140,13 +140,13 @@ curl http://127.0.0.1:8906/                   # 首次連線喚醒
 
 ## English
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-water-use)](https://github.com/thorughbred78ai-svg/taiwan-water-use/releases) [![Rust](https://img.shields.io/badge/Rust-axum-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-water-use)](https://github.com/thorughbred78ai-svg/taiwan-water-use/releases) [![Rust](https://img.shields.io/badge/Rust-axum-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 
 ![Screenshot](docs/screenshot.png)
 
 **Quick start:** `git clone https://github.com/thorughbred78ai-svg/taiwan-water-use.git && cd taiwan-water-use && cargo run --release`, then open <http://127.0.0.1:8906>. A prebuilt Linux x86_64 binary is on [Releases](https://github.com/thorughbred78ai-svg/taiwan-water-use/releases).
 
-Creator: HHHuang. License: MIT (see LICENSE). Taiwan Water Open Series #8.
+Creator: HHHuang. License: MIT OR Apache-2.0 (see LICENSE). Taiwan Water Open Series #8.
 
 A single Rust axum service aggregating key-free WRA (Water Resources Agency, Taiwan) open data: effective water rights approved by the central authority (record counts and registered channeled volume by county, basin, purpose and license class), agriculture/industry/domestic water-use trends, and tap-water domestic use by county, with CSV export and user CSV import aggregation. Aggregates only; holder personal data is never shown, and personal columns in imported CSVs are dropped on import.
 

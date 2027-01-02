@@ -3,7 +3,7 @@ name = "taiwan-water-use"
 version = "1.0.1"
 edition = "2021"
 description = "台灣水權與用水統計 / Taiwan water rights & water use statistics: central-authority water-rights aggregates by county/basin/purpose, agriculture/industry/domestic use trends, CSV export/import (Rust axum, bilingual zh-TW/EN)"
-license = "MIT"
+license = "MIT OR Apache-2.0"
 
 [features]
 default = ["mimalloc"]
